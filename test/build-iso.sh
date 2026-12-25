@@ -20,6 +20,7 @@ mips64r5900el-ps2-elf-gcc \
 
 cp test/system.cnf "$out/SYSTEM.CNF"
 
-mkdir -p /src/dist
+DIST_DIR=${DIST_DIR:-$PWD/dist}
+mkdir -p "$DIST_DIR"
 genisoimage -quiet -iso-level 1 -V USBHDL_TEST \
-	-o /src/dist/test.iso "$out"
+	-o "$DIST_DIR/test.iso" "$out"
