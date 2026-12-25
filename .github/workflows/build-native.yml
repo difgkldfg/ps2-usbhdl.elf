@@ -1,0 +1,26 @@
+name: build-native
+
+# Builds the installer ELF + tiny test ISO on a plain GitHub runner with
+# the prebuilt PS2DEV toolchain from GitHub releases. No Docker, no
+# clang-format gate (that stays in build.yml).
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: List repository files
+        run: |
+          pwd
+          find . -maxdepth 3 -type f -not -path './.git/*' | sort
+
+      - name: Install PS2DEV prebuilt toolchain
+        run: |
+          sudo mkdir -p /usr/local/ps2dev
+          curl -fsSL -o /tmp/ps2dev.tar.gz \
+            https://github.com/ps2dev/ps2dev/releases/download/latest/ps2dev-ubuntu-latest.tar.gz
