@@ -24,3 +24,31 @@ jobs:
           sudo mkdir -p /usr/local/ps2dev
           curl -fsSL -o /tmp/ps2dev.tar.gz \
             https://github.com/ps2dev/ps2dev/releases/download/latest/ps2dev-ubuntu-latest.tar.gz
+          sudo tar -xzf /tmp/ps2dev.tar.gz --strip-components 1 -C /usr/local/ps2dev
+          sudo apt-get update
+          sudo apt-get install -y make genisoimage
+
+      - name: Build installer ELF
+        run: |
+          export PS2DEV=/usr/local/ps2dev
+          export PS2SDK=$PS2DEV/ps2sdk
+          export GSKIT=$PS2DEV/gsKit
+          export PATH=$PATH:$PS2DEV/bin:$PS2DEV/ee/bin:$PS2DEV/iop/bin:$PS2DEV/dvp/bin:$PS2SDK/bin
+          make
+
+      - name: Build tiny test ISO
+        run: |
+          export PS2DEV=/usr/local/ps2dev
+          export PS2SDK=$PS2DEV/ps2sdk
+          export GSKIT=$PS2DEV/gsKit
+          export PATH=$PATH:$PS2DEV/bin:$PS2DEV/ee/bin:$PS2DEV/iop/bin:$PS2DEV/dvp/bin:$PS2SDK/bin
+          sh test/build-iso.sh
+
+      - name: Upload artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: ps2-usbhdl-elf
+          path: |
+            dist/ps2-usbhdl.elf
+            dist/test.iso
+          if-no-files-found: error
